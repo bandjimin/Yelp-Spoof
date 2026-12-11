@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Activity Machine</h1>
+<ul>
+  {% for a in activities %}<li>{{ a.title }} (${{ a.cost_per_person }})</li>{% endfor %}
+</ul>
+{% endblock %}
