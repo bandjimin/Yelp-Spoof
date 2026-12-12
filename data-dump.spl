@@ -129,7 +129,7 @@ CREATE TABLE `Group_Member` (
 
 LOCK TABLES `Group_Member` WRITE;
 /*!40000 ALTER TABLE `Group_Member` DISABLE KEYS */;
-INSERT INTO `Group_Member` VALUES (1,1,'admin','2026-10-05 10:00:00'),(1,2,'member','2026-10-05 10:30:00'),(1,3,'member','2026-11-01 08:00:00'),(2,1,'member','2026-10-10 14:00:00'),(2,4,'admin','2026-10-06 11:00:00'),(2,5,'member','2026-10-06 12:00:00'),(3,2,'member','2026-10-22 17:30:00'),(3,3,'member','2026-10-21 17:00:00'),(3,5,'admin','2026-10-07 19:00:00');
+INSERT INTO `Group_Member` VALUES (1,1,'admin','2026-10-05 10:00:00'),(1,2,'member','2026-10-05 10:30:00'),(1,3,'member','2026-11-01 08:00:00'),(2,1,'member','2026-10-10 14:00:00'),(2,4,'admin','2026-10-06 11:00:00'),(2,5,'member','2026-10-06 12:00:00'),(3,2,'member','2026-10-22 17:30:00'),(3,3,'member','2026-10-21 17:00:00'),(3,5,'admin','2026-10-07 19:00:00'),(4,1,'member','2026-12-11 19:24:35'),(4,6,'admin','2026-12-11 19:24:35');
 /*!40000 ALTER TABLE `Group_Member` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -183,7 +183,7 @@ CREATE TABLE `Outing` (
   KEY `idx_activity_group` (`group_id`),
   CONSTRAINT `fk_activity_group` FOREIGN KEY (`group_id`) REFERENCES `Social_Group` (`group_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_outing_activity` FOREIGN KEY (`activity_id`) REFERENCES `Activity` (`activity_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -192,7 +192,7 @@ CREATE TABLE `Outing` (
 
 LOCK TABLES `Outing` WRITE;
 /*!40000 ALTER TABLE `Outing` DISABLE KEYS */;
-INSERT INTO `Outing` VALUES (1,1,1,'2026-11-21','done'),(2,1,2,'2026-12-20','planned'),(3,1,3,'2026-11-07','done'),(4,2,4,'2026-10-18','done'),(5,3,6,'2026-12-13','planned'),(6,2,5,'2026-11-28','cancelled');
+INSERT INTO `Outing` VALUES (1,1,1,'2026-11-21','done'),(2,1,2,'2026-12-20','planned'),(3,1,3,'2026-11-07','done'),(4,2,4,'2026-10-18','done'),(5,3,6,'2026-12-13','planned'),(6,2,5,'2026-11-28','cancelled'),(7,1,3,'2026-12-23','cancelled');
 /*!40000 ALTER TABLE `Outing` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -211,7 +211,7 @@ CREATE TABLE `Social_Group` (
   PRIMARY KEY (`group_id`),
   KEY `fk_group_creator` (`created_by`),
   CONSTRAINT `fk_group_creator` FOREIGN KEY (`created_by`) REFERENCES `Users` (`user_id`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -220,7 +220,7 @@ CREATE TABLE `Social_Group` (
 
 LOCK TABLES `Social_Group` WRITE;
 /*!40000 ALTER TABLE `Social_Group` DISABLE KEYS */;
-INSERT INTO `Social_Group` VALUES (1,'Weekend Crew',1,'2026-10-05 10:00:00'),(2,'Family Fun',4,'2026-10-06 11:00:00'),(3,'Church Youth Group',5,'2026-10-07 19:00:00');
+INSERT INTO `Social_Group` VALUES (1,'Weekend Crew',1,'2026-10-05 10:00:00'),(2,'Family Fun',4,'2026-10-06 11:00:00'),(3,'Church Youth Group',5,'2026-10-07 19:00:00'),(4,'Patty\'s Adventure Club',6,'2026-12-11 19:24:35');
 /*!40000 ALTER TABLE `Social_Group` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -239,7 +239,7 @@ CREATE TABLE `Users` (
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `uq_users_username` (`username`),
   UNIQUE KEY `uq_users_email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -248,7 +248,7 @@ CREATE TABLE `Users` (
 
 LOCK TABLES `Users` WRITE;
 /*!40000 ALTER TABLE `Users` DISABLE KEYS */;
-INSERT INTO `Users` VALUES (1,'Ben','ben@example.com','2026-10-01 09:00:00'),(2,'Jeffrey','jeffrey@example.com','2026-10-01 09:15:00'),(3,'Jake','jake@example.com','2026-10-20 18:30:00'),(4,'Maria','maria@example.com','2026-10-02 12:00:00'),(5,'Sam','sam@example.com','2026-10-03 16:45:00');
+INSERT INTO `Users` VALUES (1,'Ben','ben@example.com','2026-10-01 09:00:00'),(2,'Jeffrey','jeffrey@example.com','2026-10-01 09:15:00'),(3,'Jake','jake@example.com','2026-10-20 18:30:00'),(4,'Maria','maria@example.com','2026-10-02 12:00:00'),(5,'Sam','sam@example.com','2026-10-03 16:45:00'),(6,'patty','patty@example.com','2026-12-11 19:23:56');
 /*!40000 ALTER TABLE `Users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -261,4 +261,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-11 18:55:22
+-- Dump completed on 2026-12-11 19:48:50
