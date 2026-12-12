@@ -70,7 +70,6 @@ CREATE TABLE Group_Member (
 
 CREATE TABLE Activity (
   activity_id       INT UNSIGNED  NOT NULL AUTO_INCREMENT,
-  group_id          INT UNSIGNED  NOT NULL,
   location_id       INT UNSIGNED  NOT NULL,
   added_by          INT UNSIGNED  NOT NULL,
   title             VARCHAR(150)  NOT NULL,
@@ -79,13 +78,10 @@ CREATE TABLE Activity (
   duration_minutes  SMALLINT UNSIGNED NULL,
   is_indoor         BOOLEAN       NOT NULL DEFAULT FALSE,
   PRIMARY KEY (activity_id),
-  KEY idx_activity_group (group_id),
   KEY idx_activity_location (location_id),
   KEY idx_activity_cost (cost_per_person),
   CONSTRAINT chk_activity_cost CHECK (cost_per_person >= 0),
   CONSTRAINT chk_activity_duration CHECK (duration_minutes IS NULL OR duration_minutes > 0),
-  CONSTRAINT fk_activity_group FOREIGN KEY (group_id)
-    REFERENCES Social_Group (group_id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_activity_location FOREIGN KEY (location_id)
     REFERENCES Location (location_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_activity_added_by FOREIGN KEY (added_by)
@@ -108,14 +104,18 @@ CREATE TABLE Activity_Category (
 -- 6. Outing: the group is derived through Activity.group_id, not stored here -
 
 CREATE TABLE Outing (
-  outing_id      INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  activity_id    INT UNSIGNED NOT NULL,
-  scheduled_date DATE         NOT NULL,
-  status         ENUM('planned','done','cancelled') NOT NULL DEFAULT 'planned',
-  PRIMARY KEY (outing_id),
-  UNIQUE KEY uq_outing_activity_date (activity_id, scheduled_date),
-  CONSTRAINT fk_outing_activity FOREIGN KEY (activity_id)
-    REFERENCES Activity (activity_id) ON DELETE CASCADE ON UPDATE CASCADE
+    outing_id      INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    group_id          INT UNSIGNED  NOT NULL,
+    activity_id    INT UNSIGNED NOT NULL,
+    scheduled_date DATE         NOT NULL,
+    status         ENUM('planned','done','cancelled') NOT NULL DEFAULT 'planned',
+    PRIMARY KEY (outing_id),
+    KEY idx_activity_group (group_id),
+    UNIQUE KEY uq_outing_activity_date (activity_id, scheduled_date),
+    CONSTRAINT fk_activity_group FOREIGN KEY (group_id)
+        REFERENCES Social_Group (group_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_outing_activity FOREIGN KEY (activity_id)
+        REFERENCES Activity (activity_id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 -- Create Events and Triggers to update Outing status ------------------------
@@ -139,3 +139,24 @@ COMMENT 'Mark planned outings as done once their date has passed'
 DO
   UPDATE Outing SET status = 'done'
   WHERE status = 'planned' AND scheduled_date < CURDATE();
+
+-- Create indexes for performance ------------------------------------------------
+
+-- Group page and groups-list count both filter on status, then date.
+CREATE INDEX idx_outing_status_date ON Outing (status, scheduled_date);
+
+-- Finder filter: "activities in <city>".
+CREATE INDEX idx_location_city ON Location (city);
+
+-- Lookups by activity name.
+CREATE INDEX idx_activity_title ON Activity (title);
+
+-- Create view for common query -------------------------------------------------
+
+CREATE VIEW v_outing_details AS
+SELECT o.outing_id, o.scheduled_date, o.status,
+       a.activity_id, o.group_id, a.title, a.cost_per_person,
+       l.name AS location, l.city
+FROM Outing o
+JOIN Activity a ON a.activity_id = o.activity_id
+JOIN Location l ON l.location_id = a.location_id;

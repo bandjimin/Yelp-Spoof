@@ -1,65 +1,98 @@
-{% extends "base.html" %}
-{% block title %}{{ group_name }}{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}{{ group_name }}{% endblock %} {%
+block content %}
 <div class="page-header">
   <hgroup>
     <h1>{{ group_name }}</h1>
-    <p>You are {{ 'an' if role == 'admin' else 'a' }} <span class="badge badge-{{ role }}">{{ role }}</span> of this group.</p>
+    <p>
+      You are {{ 'an' if role == 'admin' else 'a' }}
+      <span class="badge badge-{{ role }}">{{ role }}</span> of this group.
+    </p>
   </hgroup>
   {% if role == 'admin' %}
-    <a href="{{ url_for('outing_new', group_id=group_id) }}" role="button">+ Plan an outing</a>
+  <a href="{{ url_for('outing_new', group_id=group_id) }}" role="button"
+    >+ Plan an outing</a
+  >
   {% endif %}
+</div>
+
+<div style="text-align: right">
+  <a
+    role="button"
+    class="secondary"
+    href="{{ url_for('outings_csv', group_id=group_id) }}"
+    >Download CSV report</a
+  >
 </div>
 
 {# ---------- Upcoming ---------- #}
 <section>
   <h2>Upcoming outings</h2>
   {% if upcoming %}
-    <figure>
-      <table class="striped">
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Activity</th>
-            <th scope="col">Where</th>
-            {% if role == 'admin' %}<th scope="col"></th>{% endif %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for o in upcoming %}
-            <tr>
-              <td>{{ o.scheduled_date.strftime('%a, %b %d, %Y') }}</td>
-              <td><strong>{{ o.title }}</strong></td>
-              <td>{{ o.location }}, {{ o.city }}</td>
-              {% if role == 'admin' %}
-                <td>
-                  <form>
-                    <button type="button" class="secondary outline"
-                            hx-post="{{ url_for('outing_cancel', outing_id=o.outing_id) }}"
-                            hx-confirm="Cancel this outing?"
-                            hx-target="closest tr"
-                            hx-swap="outerHTML">
-                      Cancel
-                    </button>
-                  </form>
-                </td>
-              {% endif %}
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </figure>
+  <figure>
+    <table class="striped">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Activity</th>
+          <th scope="col">Where</th>
+          {% if role == 'admin' %}
+          <th scope="col">Move to</th>
+          <th scope="col"></th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in upcoming %}
+        <tr>
+          <td>{{ o.scheduled_date.strftime('%a, %b %d, %Y') }}</td>
+          <td><strong>{{ o.title }}</strong></td>
+          <td>{{ o.location }}, {{ o.city }}</td>
+          {% if role == 'admin' %}
+          <td>
+            <form
+              hx-post="{{ url_for('outing_reschedule', outing_id=o.outing_id) }}"
+              hx-swap="none"
+              style="display: flex; gap: 0.5rem; margin: 0"
+            >
+              <input
+                type="date"
+                name="scheduled_date"
+                min="{{ today }}"
+                required
+              />
+              <button type="submit" class="secondary outline">Move</button>
+            </form>
+          </td>
+          <td>
+            <form>
+              <button
+                type="button"
+                class="secondary outline"
+                hx-post="{{ url_for('outing_cancel', outing_id=o.outing_id) }}"
+                hx-confirm="Cancel this outing?"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+              >
+                Cancel
+              </button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </figure>
   {% else %}
-    <article>
-      <p class="muted">Nothing planned yet.
-        {% if role == 'admin' %}
-          <a href="{{ url_for('outing_new', group_id=group_id) }}">Schedule the first outing!</a>
-        {% else %}
-          Ask an admin to schedule one.
-        {% endif %}
-      </p>
-    </article>
+  <article>
+    <p class="muted">
+      Nothing planned yet. {% if role == 'admin' %}
+      <a href="{{ url_for('outing_new', group_id=group_id) }}"
+        >Schedule the first outing!</a
+      >
+      {% else %} Ask an admin to schedule one. {% endif %}
+    </p>
+  </article>
   {% endif %}
 </section>
 
@@ -67,49 +100,61 @@
 <section>
   <h2>Past outings</h2>
   {% if past %}
-    <figure>
-      <table class="striped">
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Activity</th>
-            <th scope="col">Where</th>
-            <th scope="col">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for o in past %}
-            <tr>
-              <td>{{ o.scheduled_date.strftime('%b %d, %Y') }}</td>
-              <td>{{ o.title }}</td>
-              <td>{{ o.location }}, {{ o.city }}</td>
-              <td><span class="badge badge-{{ o.status }}">{{ o.status|capitalize }}</span></td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </figure>
+  <figure>
+    <table class="striped">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Activity</th>
+          <th scope="col">Where</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in past %}
+        <tr>
+          <td>{{ o.scheduled_date.strftime('%b %d, %Y') }}</td>
+          <td>{{ o.title }}</td>
+          <td>{{ o.location }}, {{ o.city }}</td>
+          <td>
+            <span class="badge badge-{{ o.status }}"
+              >{{ o.status|capitalize }}</span
+            >
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </figure>
   {% else %}
-    <p class="muted">No past outings yet.</p>
+  <p class="muted">No past outings yet.</p>
   {% endif %}
 </section>
 
-{# ---------- Members (only shown if the view passes `members`) ---------- #}
-{% if members %}
+{# ---------- Members (only shown if the view passes `members`) ---------- #} {%
+if members %}
 <section>
   <h2>Members <small class="muted">({{ members|length }})</small></h2>
   <figure>
     <table class="striped">
       <thead>
-        <tr><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Role</th></tr>
+        <tr>
+          <th scope="col">Username</th>
+          <th scope="col">Email</th>
+          <th scope="col">Role</th>
+        </tr>
       </thead>
       <tbody>
         {% for m in members %}
-          <tr>
-            <td>{{ m.username }}</td>
-            <td>{{ m.email }}</td>
-            <td><span class="badge badge-{{ m.role }}">{{ m.role|capitalize }}</span></td>
-          </tr>
+        <tr>
+          <td>{{ m.username }}</td>
+          <td>{{ m.email }}</td>
+          <td>
+            <span class="badge badge-{{ m.role }}"
+              >{{ m.role|capitalize }}</span
+            >
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>

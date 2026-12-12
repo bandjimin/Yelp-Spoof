@@ -1,10 +1,10 @@
-import os
+import os, io, csv
 from datetime import date
 from functools import wraps
 
 import pymysql
 from flask import (Flask, render_template, request, redirect, url_for,
-                   session, flash, abort)
+                   session, flash, abort, Response)
 
 import db  # loads .env for you
 
@@ -106,10 +106,15 @@ def logout():
 @login_required
 def groups():
     rows = db.query("""
-        SELECT g.group_id, g.name, gm.role
+        SELECT g.group_id, g.name, gm.role,
+            COUNT(o.outing_id) AS upcoming_count
         FROM Group_Member gm
         JOIN Social_Group g ON g.group_id = gm.group_id
+        LEFT JOIN Outing o ON o.group_id = g.group_id
+                AND o.status = 'planned'
+                AND o.scheduled_date >= CURDATE()
         WHERE gm.user_id = %s
+        GROUP BY g.group_id, g.name, gm.role
         ORDER BY g.name""", (session["user_id"],))
     return render_template("groups.html", groups=rows)
 
@@ -189,8 +194,40 @@ def group_detail(group_id):
           AND (o.scheduled_date < CURDATE() AND o.status = 'done')
         ORDER BY o.scheduled_date DESC""", (group_id,))
     return render_template("group_detail.html", group_id=group_id, group_name=name,
-                           role=role, upcoming=upcoming, past=past, members=members)
+                           role=role, upcoming=upcoming, past=past, members=members, today=date.today().isoformat())
 
+@app.route("/outings/<int:outing_id>/reschedule", methods=["POST"])
+@login_required
+def outing_reschedule(outing_id):
+    rows = db.query("""
+        SELECT a.group_id, o.status
+        FROM Outing o
+        JOIN Activity a ON a.activity_id = o.activity_id
+        WHERE o.outing_id = %s""", (outing_id,))
+    if not rows:
+        abort(404)
+    require_admin(rows[0]["group_id"])
+
+    refresh = ("", 200, {"HX-Refresh": "true"})   # tells HTMX to reload the page
+    if rows[0]["status"] != "planned":
+        flash("Only planned outings can be moved.")
+        return refresh
+    try:
+        when = date.fromisoformat(request.form.get("scheduled_date", ""))
+    except ValueError:
+        flash("Pick a valid date.")
+        return refresh
+    if when < date.today():
+        flash("Pick a date today or later.")
+        return refresh
+
+    try:
+        db.execute("UPDATE Outing SET scheduled_date = %s "
+                   "WHERE outing_id = %s AND status = 'planned'", (when, outing_id))
+        flash("Outing moved.")
+    except pymysql.err.IntegrityError:
+        flash("That activity already has an outing on that date.")
+    return refresh
 
 # ---------- outings (admins only) ----------
 
@@ -242,6 +279,29 @@ def outing_create(group_id):
         return back
     flash("Outing scheduled.")
     return redirect(url_for("group_detail", group_id=group_id))
+
+@app.route("/groups/<int:group_id>/outings.csv")
+@login_required
+def outings_csv(group_id):
+    require_member(group_id)
+    rows = db.query("""
+        SELECT scheduled_date, title, location, city, cost_per_person, status
+        FROM v_outing_details
+        WHERE group_id = %s AND status <> 'cancelled'
+        ORDER BY scheduled_date""", (group_id,))
+
+    buffer = io.StringIO()                      # an in-memory text file
+    writer = csv.writer(buffer)
+    writer.writerow(["Date", "Activity", "Location", "City", "Cost per person", "Status"])
+    for r in rows:
+        writer.writerow([r["scheduled_date"], r["title"], r["location"],
+                         r["city"], r["cost_per_person"], r["status"]])
+
+    return Response(
+        buffer.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition":
+                 f'attachment; filename="group_{group_id}_outings.csv"'})
 
 @app.route("/outings/<int:outing_id>/cancel", methods=["POST"])
 @login_required
