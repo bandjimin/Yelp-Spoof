@@ -48,13 +48,13 @@ INSERT INTO Group_Member (group_id, user_id, role, joined_at) VALUES
 
 -- 6. Activity ---------------------------------------------------------------
 INSERT INTO Activity
-  (activity_id, group_id, location_id, added_by, title, description, cost_per_person, duration_minutes, is_indoor) VALUES
-  (1, 1, 1, 1, 'Brea Sky Zone',             'Indoor trampoline park.',               25.00,  90, TRUE),
-  (2, 1, 2, 2, 'Aliso Viejo Ice Palace',    'Public ice skating session.',           18.00, 120, TRUE),
-  (3, 1, 3, 3, 'Sunset Bowling Night',      'Bowling with shoe rental included.',    15.00, 120, TRUE),
-  (4, 2, 4, 4, 'Pier Picnic and Volleyball','Bring food, sand volleyball nearby.',    8.00, 180, FALSE),
-  (5, 2, 2, 4, 'Family Ice Skating',        'Skating afternoon for all ages.',       18.00, 120, TRUE),
-  (6, 3, 3, 5, 'Youth Bowling Social',      'Youth group bowling and snacks.',       12.00, 150, TRUE);
+  (activity_id, location_id, added_by, title, description, cost_per_person, duration_minutes, is_indoor) VALUES
+  (1, 1, 1, 'Brea Sky Zone',             'Indoor trampoline park.',               25.00,  90, TRUE),
+  (2, 2, 2, 'Aliso Viejo Ice Palace',    'Public ice skating session.',           18.00, 120, TRUE),
+  (3, 3, 3, 'Sunset Bowling Night',      'Bowling with shoe rental included.',    15.00, 120, TRUE),
+  (4, 4, 4, 'Pier Picnic and Volleyball','Bring food, sand volleyball nearby.',    8.00, 180, FALSE),
+  (5, 2, 4, 'Family Ice Skating',        'Skating afternoon for all ages.',       18.00, 120, TRUE),
+  (6, 3, 5, 'Youth Bowling Social',      'Youth group bowling and snacks.',       12.00, 150, TRUE);
 
 -- 7. Activity_Category ------------------------------------------------------
 INSERT INTO Activity_Category (activity_id, category_id) VALUES
@@ -66,19 +66,11 @@ INSERT INTO Activity_Category (activity_id, category_id) VALUES
   (6, 5), (6, 1);
 
 -- 8. Outing -----------------------------------------------------------------
-INSERT INTO Outing (outing_id, activity_id, scheduled_date, status) VALUES
-  (1, 1, '2026-11-21', 'done'),
-  (2, 2, '2026-12-20', 'planned'),
-  (3, 3, '2026-11-07', 'done'),
-  (4, 4, '2026-10-18', 'done'),
-  (5, 6, '2026-12-13', 'planned'),
-  (6, 5, '2026-11-28', 'cancelled');
+INSERT INTO Outing (outing_id, group_id, activity_id, scheduled_date, status) VALUES
+  (1,  1, 1, CURDATE() - INTERVAL 1 WEEK, 'done'),
+  (2, 1, 2, CURDATE() + INTERVAL 1 WEEK, 'planned'),
+  (3, 1, 3, CURDATE() - INTERVAL 2 WEEK, 'done'),
+  (4, 2, 4, CURDATE() - INTERVAL 1 WEEK, 'done'),
+  (5, 3, 6, CURDATE() - INTERVAL 2 WEEK, 'planned'),
+  (6, 2, 5, CURDATE() - INTERVAL 1 DAY, 'cancelled');
 
--- 9. Review (one per user per activity) -------------------------------------
-INSERT INTO Review (review_id, user_id, activity_id, rating, comment, created_at) VALUES
-  (1, 1, 1, 5, 'Best workout we have had in months.',     '2026-11-22 10:00:00'),
-  (2, 2, 1, 4, 'Fun, but the line for the foam pit was long.', '2026-11-22 11:20:00'),
-  (3, 3, 1, 5, 'Would go again.',                         '2026-11-22 12:05:00'),
-  (4, 1, 3, 3, 'Lanes were crowded.',                     '2026-11-08 09:30:00'),
-  (5, 4, 4, 5, 'Perfect weather and great snacks.',       '2026-10-19 08:45:00'),
-  (6, 5, 4, 4, 'Good, bring sunscreen.',                  '2026-10-19 09:10:00');

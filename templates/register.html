@@ -1,0 +1,66 @@
+{% extends "base.html" %} {% block title %}Sign up{% endblock %} {% block
+content %}
+<div class="narrow">
+  <article>
+    <header>
+      <hgroup>
+        <h1>Create your account</h1>
+        <p>
+          Pick a username and add your email so friends can invite you to
+          groups.
+        </p>
+      </hgroup>
+    </header>
+
+    <form method="post" action="{{ url_for('register') }}">
+      <label>
+        Username
+        <input
+          type="text"
+          name="username"
+          placeholder="your_username"
+          autocomplete="username"
+          required
+          autofocus
+          {%
+          if
+          error
+          %}aria-invalid="true"
+          aria-describedby="register-error"
+          {%
+          endif
+          %}
+        />
+      </label>
+
+      <label>
+        Email
+        <input
+          type="email"
+          name="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          required
+          {%
+          if
+          error
+          %}aria-invalid="true"
+          {%
+          endif
+          %}
+        />
+        {% if error %}<small id="register-error">{{ error }}</small>{% endif %}
+      </label>
+
+      <button type="submit">Sign up</button>
+    </form>
+
+    <footer>
+      <small
+        >Already have an account?
+        <a href="{{ url_for('login') }}">Log in</a></small
+      >
+    </footer>
+  </article>
+</div>
+{% endblock %}

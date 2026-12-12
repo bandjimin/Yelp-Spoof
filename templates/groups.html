@@ -1,0 +1,38 @@
+{% extends "base.html" %} {% block title %}My groups{% endblock %} {% block
+content %}
+<div class="page-header">
+  <h1>My groups</h1>
+  <a href="{{ url_for('group_new') }}" role="button">+ New group</a>
+</div>
+
+{% if groups %}
+<div
+  class="grid"
+  style="grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr))"
+>
+  {% for g in groups %}
+  <article>
+    <header>
+      <strong>{{ g.name }}</strong>
+    </header>
+    <span class="badge badge-{{ g.role }}">{{ g.role|capitalize }}</span>
+    <footer>
+      <a
+        href="{{ url_for('group_detail', group_id=g.group_id) }}"
+        role="button"
+        class="outline"
+        >Open group</a
+      >
+    </footer>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<article>
+  <h3>No groups yet</h3>
+  <p class="muted">
+    Start a group, invite your friends by email, and plan your first outing.
+  </p>
+  <a href="{{ url_for('group_new') }}" role="button">Create your first group</a>
+</article>
+{% endif %} {% endblock %}

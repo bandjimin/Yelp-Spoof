@@ -1,12 +1,143 @@
 <!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Activity Machine</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
-</head>
-<body>
-  <main class="container">{% block content %}{% endblock %}</main>
-</body>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      {% block title %}Locations in a Place{% endblock %} · Locations in a Place
+    </title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
+    />
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+    <style>
+      :root {
+        --pico-border-radius: 0.6rem;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 1.15rem;
+        text-decoration: none;
+      }
+      .brand span {
+        color: var(--pico-primary);
+      }
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .page-header h1,
+      .page-header h2 {
+        margin: 0;
+      }
+      .page-header a[role="button"] {
+        margin: 0;
+      }
+      .narrow {
+        max-width: 34rem;
+        margin-inline: auto;
+      }
+      .muted {
+        color: var(--pico-muted-color);
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.1rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.5;
+        background: var(--pico-muted-border-color);
+        color: var(--pico-color);
+      }
+      .badge-admin,
+      .badge-planned {
+        background: var(--pico-primary-background);
+        color: var(--pico-primary-inverse);
+      }
+      .badge-done {
+        background: #2e7d32;
+        color: #fff;
+      }
+      .badge-cancelled {
+        background: #b71c1c;
+        color: #fff;
+      }
+      td form {
+        margin: 0;
+      }
+      td button {
+        margin: 0;
+        padding: 0.25rem 0.75rem;
+        font-size: 0.85rem;
+      }
+      .flash {
+        border-left: 4px solid var(--pico-primary);
+      }
+      .htmx-request {
+        opacity: 0.6;
+        transition: opacity 0.2s;
+      }
+      #email-list input {
+        margin-bottom: 0.6rem;
+      }
+      footer {
+        text-align: center;
+        padding: 2rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="container">
+      <nav>
+        <ul>
+          <li>
+            <a
+              class="brand"
+              href="{{ url_for('groups') if session.get('user_id') else url_for('login') }}"
+            >
+              Locations <span>in a</span> Place
+            </a>
+          </li>
+        </ul>
+        <ul>
+          {% if session.get('user_id') %}
+          <li><a href="{{ url_for('groups') }}">My groups</a></li>
+          <li><a href="{{ url_for('group_new') }}">New group</a></li>
+          <li>
+            <a
+              href="{{ url_for('logout') }}"
+              role="button"
+              class="secondary outline"
+              >Log out</a
+            >
+          </li>
+          {% else %}
+          <li><a href="{{ url_for('login') }}">Log in</a></li>
+          <li><a href="{{ url_for('register') }}" role="button">Sign up</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages() %} {% if messages %} {% for
+      message in messages %}
+      <article class="flash" role="status">{{ message }}</article>
+      {% endfor %} {% endif %} {% endwith %} {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container">
+      <small class="muted"
+        >Locations in a Place · plan something fun together</small
+      >
+    </footer>
+  </body>
 </html>

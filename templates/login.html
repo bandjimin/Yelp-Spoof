@@ -1,0 +1,63 @@
+{% extends "base.html" %} {% block title %}Log in{% endblock %} {% block content
+%}
+<div class="narrow">
+  <article>
+    <header>
+      <hgroup>
+        <h1>Welcome back</h1>
+        <p>Log in to see your groups and outings.</p>
+      </hgroup>
+    </header>
+
+    <form method="post" action="{{ url_for('login') }}">
+      <label>
+        Username
+        <input
+          type="text"
+          name="username"
+          placeholder="your_username"
+          autocomplete="username"
+          required
+          autofocus
+          {%
+          if
+          error
+          %}aria-invalid="true"
+          aria-describedby="login-error"
+          {%
+          endif
+          %}
+        />
+      </label>
+
+      <label>
+        Email
+        <input
+          type="email"
+          name="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          required
+          {%
+          if
+          error
+          %}aria-invalid="true"
+          {%
+          endif
+          %}
+        />
+        {% if error %}<small id="login-error">{{ error }}</small>{% endif %}
+      </label>
+
+      <button type="submit">Log in</button>
+    </form>
+
+    <footer>
+      <small
+        >New here?
+        <a href="{{ url_for('register') }}">Create an account</a></small
+      >
+    </footer>
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %} {% block title %}Plan an outing · {{ group_name }}{%
+endblock %} {% block content %}
+<div class="page-header">
+  <hgroup>
+    <h1>Plan an outing</h1>
+    <p>
+      For
+      <a href="{{ url_for('group_detail', group_id=group_id) }}"
+        >{{ group_name }}</a
+      >
+    </p>
+  </hgroup>
+</div>
+
+{# ---- Filters (separate form so HTMX can refresh the list without touching the
+pick) ---- #}
+<article>
+  <header><strong>Find an activity</strong></header>
+  <form
+    hx-get="{{ url_for('outing_search', group_id=group_id) }}"
+    hx-target="#activity-results"
+    hx-trigger="input changed delay:300ms, change, submit"
+    hx-indicator="#activity-results"
+  >
+    <fieldset id="find" class="grid">
+      <label>
+        Max cost per person ($)
+        <input
+          type="number"
+          name="max_cost"
+          min="0"
+          step="1"
+          placeholder="Any"
+        />
+      </label>
+      <label>
+        Category
+        <select name="category">
+          <option value="">All categories</option>
+          {% for c in categories %}
+          <option value="{{ c.name }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </fieldset>
+  </form>
+</article>
+
+{# ---- Pick + schedule ---- #}
+<form method="post" action="{{ url_for('outing_create', group_id=group_id) }}">
+  <div id="activity-results">
+    {% include "partials/_activity_options.html" %}
+  </div>
+
+  <article>
+    <label>
+      Date
+      <input
+        type="date"
+        name="scheduled_date"
+        min="{{ today }}"
+        value="{{ today }}"
+        required
+      />
+    </label>
+    <button type="submit">Schedule outing</button>
+  </article>
+</form>
+
+<p>
+  <a href="{{ url_for('group_detail', group_id=group_id) }}"
+    >&larr; Back to {{ group_name }}</a
+  >
+</p>
+{% endblock %}

@@ -118,21 +118,24 @@ CREATE TABLE Outing (
     REFERENCES Activity (activity_id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- 7. Review: one review per user per activity -------------------------------
+-- Create Events and Triggers to update Outing status ------------------------
 
-CREATE TABLE Review (
-  review_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id     INT UNSIGNED NOT NULL,
-  activity_id INT UNSIGNED NOT NULL,
-  rating      TINYINT UNSIGNED NOT NULL,
-  comment     TEXT         NULL,
-  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (review_id),
-  UNIQUE KEY uq_review_user_activity (user_id, activity_id),
-  KEY idx_review_activity (activity_id),
-  CONSTRAINT chk_review_rating CHECK (rating BETWEEN 1 AND 5),
-  CONSTRAINT fk_review_user FOREIGN KEY (user_id)
-    REFERENCES Users (user_id) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_review_activity FOREIGN KEY (activity_id)
-    REFERENCES Activity (activity_id) ON DELETE CASCADE ON UPDATE CASCADE
-);
+DELIMITER $$
+CREATE TRIGGER trg_outing_no_past_planned
+BEFORE INSERT ON Outing
+FOR EACH ROW
+BEGIN
+  IF NEW.status = 'planned' AND NEW.scheduled_date < CURDATE() THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Cannot schedule a planned outing in the past';
+  END IF;
+END$$
+DELIMITER ;
+
+CREATE EVENT IF NOT EXISTS ev_complete_past_outings
+ON SCHEDULE EVERY 1 DAY
+STARTS (CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 5 MINUTE)
+COMMENT 'Mark planned outings as done once their date has passed'
+DO
+  UPDATE Outing SET status = 'done'
+  WHERE status = 'planned' AND scheduled_date < CURDATE();

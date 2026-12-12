@@ -1,0 +1,61 @@
+{% extends "base.html" %} {% block title %}New group{% endblock %} {% block
+content %}
+<div class="narrow">
+  <article>
+    <header>
+      <hgroup>
+        <h1>Create a group</h1>
+        <p>You'll be the admin. Invite friends who already have an account.</p>
+      </hgroup>
+    </header>
+
+    <form method="post" action="{{ url_for('group_new') }}">
+      <label>
+        Group name
+        <input
+          type="text"
+          name="name"
+          placeholder="Saturday Adventure Club"
+          value="{{ request.form.get('name', '') }}"
+          required
+          autofocus
+          {%
+          if
+          error
+          %}aria-invalid="true"
+          aria-describedby="group-error"
+          {%
+          endif
+          %}
+        />
+        {% if error %}<small id="group-error">{{ error }}</small>{% endif %}
+      </label>
+
+      <fieldset>
+        <legend>
+          Invite friends by email <small class="muted">(optional)</small>
+        </legend>
+        <div id="email-list">{% include "partials/email_row.html" %}</div>
+        <button
+          type="button"
+          class="secondary outline"
+          hx-get="{{ url_for('email_row') }}"
+          hx-target="#email-list"
+          hx-swap="beforeend"
+        >
+          + Add another email
+        </button>
+        <small class="muted"
+          >Emails that don't match an existing account will be skipped.</small
+        >
+      </fieldset>
+
+      <button type="submit">Create group</button>
+    </form>
+
+    <footer>
+      <a href="{{ url_for('groups') }}">&larr; Back to my groups</a>
+    </footer>
+  </article>
+</div>
+{% endblock %}

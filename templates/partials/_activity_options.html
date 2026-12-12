@@ -1,0 +1,25 @@
+{# Swapped into #activity-results by HTMX. Expects: activities #} {% if
+activities %}
+<figure>
+  <table class="striped">
+    <thead>
+      <tr>
+        <th scope="col" aria-label="Select"></th>
+        <th scope="col">Activity</th>
+        <th scope="col">Where</th>
+        <th scope="col">Cost / person</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% include "partials/_activity_rows.html" %}
+    </tbody>
+  </table>
+</figure>
+{% else %}
+<article>
+  <p class="muted">
+    No activities match those filters. Try a higher budget or a different
+    category.
+  </p>
+</article>
+{% endif %}

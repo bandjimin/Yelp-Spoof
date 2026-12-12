@@ -1,0 +1,29 @@
+{# One
+<tr>
+  per activity. Expects: activities #} {% for a in activities %}
+</tr>
+
+<tr>
+  <td>
+    <input
+      type="radio"
+      name="activity_id"
+      value="{{ a.activity_id }}"
+      id="activity-{{ a.activity_id }}"
+      aria-label="Choose {{ a.title }}"
+      required
+    />
+  </td>
+  <td>
+    <label for="activity-{{ a.activity_id }}"
+      ><strong>{{ a.title }}</strong></label
+    >
+  </td>
+  <td>{{ a.location }}, {{ a.city }}</td>
+  <td>
+    {% if not a.cost_per_person %}
+    <span class="badge badge-done">Free</span>
+    {% else %} ${{ '%.2f'|format(a.cost_per_person) }} {% endif %}
+  </td>
+</tr>
+{% endfor %}
