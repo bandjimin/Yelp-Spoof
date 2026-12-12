@@ -200,7 +200,7 @@ def group_detail(group_id):
 @login_required
 def outing_reschedule(outing_id):
     rows = db.query("""
-        SELECT a.group_id, o.status
+        SELECT o.group_id, o.status
         FROM Outing o
         JOIN Activity a ON a.activity_id = o.activity_id
         WHERE o.outing_id = %s""", (outing_id,))
